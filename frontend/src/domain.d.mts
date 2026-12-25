@@ -1,0 +1,13 @@
+import type { Job, Application, Response, Profile, Settings } from './types';
+export function dayKey(value: string | Date): string;
+export function dailyStats(jobs: Job[], applications: Application[], responses: Response[], now?: Date): { jobs:number; applied:number; pending:number; newResponses:number; todaysResponses:number };
+export function filterJobs(jobs: Job[], search?: string, day?: string): Job[];
+export function filterApplications(applications: Application[], jobs: Job[], search?: string, filter?: string): Application[];
+export function responseRows(applications: Application[], jobs: Job[], responses: Response[], search?: string, filter?: string): { application: Application; job: Job | undefined; response: Response | undefined }[];
+export function addApplication(applications: Application[], application: Application, jobs: Job[]): Application[];
+export function resolveAnswer(app: Application, answer: string): Application;
+export function approveApplication(app: Application, confirmed: boolean, now?: Date): Application;
+export function isResumeFilename(filename: string): boolean;
+export function normalizeProfile(profile: Profile): Profile;
+export function validateProfile(profile: Profile): string | null;
+export function validateSettings(settings: Settings): string | null;
