@@ -119,3 +119,16 @@ test('each page provides desktop navigation and a mobile menu control', () => {
     assert.match(html,/aria-label="Switch to dark mode"/);
   }
 });
+
+test('unconnected production rendering does not silently show mock data', () => {
+  const html=fixture.renderUnconnected();
+  assert.match(html,/Connecting to your workspace/);
+  assert.doesNotMatch(html,/Northstar|metric-card|Save profile/);
+});
+
+test('engine controls cannot pretend to start an unavailable backend engine', () => {
+  const html=fixture.renderPage('/');
+  assert.match(html,/Not connected/);
+  assert.match(html,/<button[^>]*disabled[^>]*>Start<\/button>/);
+  assert.doesNotMatch(html,/Running \(demo\)/);
+});

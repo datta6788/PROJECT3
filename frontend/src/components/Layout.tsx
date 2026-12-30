@@ -1,7 +1,8 @@
 import { BriefcaseBusiness, LayoutDashboard, ListChecks, Mail, UserRound, Settings, Moon, Sun, Menu, X, CheckCircle2 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useStore } from '../store';
+import { useConnection } from '../store';
+import { Button, Card } from './ui';
 import { cn } from '../lib/utils';
 
 const nav = [
@@ -12,7 +13,7 @@ const nav = [
 ] as const;
 
 export function Layout() {
-  const { theme, setTheme, notice } = useStore();
+  const { theme, setTheme, notice, workspace, loading, loadError, busy, refresh } = useConnection();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -63,7 +64,17 @@ export function Layout() {
         {open && <nav className="mobile-nav" aria-label="Mobile navigation">{navigation(true)}</nav>}
       </header>
       <main className="main">
-        <Outlet />
+        {!workspace ? <Card>
+          <h1>{loadError ? 'Backend unavailable' : 'Connecting to your workspace'}</h1>
+          {loadError ? <><p role="alert" className="form-error">{loadError}</p><Button onClick={()=>void refresh()} disabled={loading}>Retry connection</Button></> : <p role="status">Loading data from FastAPI...</p>}
+        </Card> : <>
+          <div className="connection-bar">
+            <span role="status">{loadError ? 'Connection interrupted — showing last retrieved data' : loading ? 'Refreshing server data…' : workspace.health.storage==='postgresql' ? 'Connected · PostgreSQL' : 'Connected · Temporary server memory'}</span>
+            <Button variant="ghost" disabled={busy||loading} onClick={()=>void refresh()}>Refresh</Button>
+          </div>
+          {loadError&&<p className="form-error" role="alert">{loadError} Changes are disabled until the connection is restored.</p>}
+          <Outlet />
+        </>}
         <footer><span>WrapYourJob · Personal workspace</span><span>Demo mode - no live engines connected</span></footer>
       </main>
       {notice && <div role="status" className="toast"><CheckCircle2 size={20} />{notice}</div>}

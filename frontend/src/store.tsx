@@ -1,55 +1,109 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { mockApplications, mockJobs, mockResponses, initialProfile, initialSettings } from './mockData';
-import { addApplication, approveApplication, resolveAnswer, normalizeProfile, validateProfile, validateSettings } from './domain.mjs';
-import type { Application, Engine, Profile, Response, Settings } from './types';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, errorMessage, changedFields } from './api.mjs';
+import {
+  createWorkspaceQueryClient, refreshWorkspace, workspaceKey, workspaceMutationOptions, workspaceQueryOptions,
+} from './query.mjs';
+import { normalizeProfile, validateProfile, validateSettings } from './domain.mjs';
+import type { Profile, Settings, Workspace } from './types';
 
-const prefix = 'wyj-demo-v1:';
-function useSaved<T,>(key: string, fallback: T) {
-  const [value, set] = useState<T>(() => { try { const raw = localStorage.getItem(prefix + key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; } });
-  useEffect(() => { try {localStorage.setItem(prefix + key, JSON.stringify(value));} catch { /* storage unavailable */ } }, [key, value]);
-  return [value, set] as const;
-}
+const themeKey = 'wyj-demo-v1:theme';
+type Theme = 'light' | 'dark';
 
-function useModel() {
-  const [theme, setTheme] = useSaved<'light' | 'dark'>('theme', 'light');
-  const [jobs] = useSaved('jobs', mockJobs);
-  const [applications, setApplications] = useSaved<Application[]>('applications', mockApplications);
-  const [responses, setResponses] = useSaved<Response[]>('responses', mockResponses);
-  const [profile, setProfile] = useSaved<Profile>('profile', initialProfile);
-  const [settings, setSettings] = useSaved<Settings>('settings', initialSettings);
-  const [engines, setEngines] = useState({ collection: false, application: false });
-  const [notice, setNotice] = useState('');
-  useEffect(() => { document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; }, [theme]);
-  useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(''), 3500); return () => window.clearTimeout(timer); }, [notice]);
-  function startApplication(jobId: string) {
-    if (!jobs.some(job => job.id === jobId)) return;
-    if (applications.some(app => app.jobId === jobId)) {setNotice('Application already tracked.'); return;}
-    const application: Application = {id: crypto.randomUUID(), jobId, status: 'ready', createdAt: new Date().toISOString()};
-    setApplications(prev => addApplication(prev, application, jobs));
-    setNotice('Added to application review queue.');
+function useModel(initialWorkspace?:Workspace) {
+  const [theme, setTheme] = useState<Theme>(() => {
+    try { return localStorage.getItem(themeKey) === '"dark"' ? 'dark' : 'light'; } catch { return 'light'; }
+  });
+  const [notice,setNotice] = useState('');
+  const pending = useRef(false);
+  const queryClient = useQueryClient();
+  const mutation = useMutation(workspaceMutationOptions(queryClient));
+  const query = useQuery({
+    ...workspaceQueryOptions(),
+    initialData:initialWorkspace,
+    // No background read should race an ongoing write and its reconciliation.
+    refetchOnWindowFocus:()=>!pending.current,
+    refetchOnReconnect:()=>!pending.current,
+  });
+  const workspace = query.data;
+  const loading = query.isFetching || (!workspace && query.isPending);
+  const loadError = query.isError ? errorMessage(query.error) : '';
+  const busy = mutation.isPending;
+
+  useEffect(() => {
+    try { localStorage.setItem(themeKey,JSON.stringify(theme)); } catch { /* storage unavailable */ }
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  },[theme]);
+  useEffect(() => {
+    if (!notice) return;
+    const timeout=window.setTimeout(()=>setNotice(''),4000);
+    return ()=>window.clearTimeout(timeout);
+  },[notice]);
+
+  async function refresh(){
+    if(pending.current) return false;
+    return refreshWorkspace(queryClient);
   }
-  function provideAnswer(id: string, answer: string) {
-    const current = applications.find(app => app.id === id);
-    if (!current || resolveAnswer(current, answer) === current) return;
-    setApplications(prev => prev.map(app => app.id === id ? resolveAnswer(app, answer) : app));
-    setNotice('Answer saved. Application is ready for review.');
+
+  // The ref covers same-tick double clicks before React renders isPending.
+  // Inspect actual cache state rather than relying on a stale event closure.
+  async function mutate<T>(operation:()=>Promise<T>, message:string):Promise<T> {
+    const state=queryClient.getQueryState(workspaceKey);
+    if(pending.current || state?.fetchStatus!=='idle' || state.status!=='success' || !state.data) {
+      throw new Error('Refresh the workspace before making changes.');
+    }
+    pending.current=true;
+    setNotice('');
+    try {
+      // Each operation determines its own return type; the shared mutation
+      // handles refresh/error lifecycle without altering the server result.
+      const result=await mutation.mutateAsync({operation}) as T;
+      setNotice(message);
+      return result;
+    } finally {
+      pending.current=false;
+    }
   }
-  function approve(id: string, confirmed: boolean) {
-    const current = applications.find(app => app.id === id);
-    if (!current || current.status !== 'ready' || confirmed !== true) return;
-    setApplications(prev => prev.map(app => app.id === id ? approveApplication(app, confirmed) : app));
-    setNotice('Demo application marked applied. Nothing was submitted externally.');
-  }
-  function toggleEngine(engine: Engine) {
-    setEngines(prev => ({...prev, [engine]: !prev[engine]}));
-    setNotice(`${engine === 'collection' ? 'Collection' : 'Application'} engine control updated (simulation).`);
-  }
-  return {jobs, applications, responses, profile, settings, engines, theme, setTheme, notice, setNotice, startApplication, provideAnswer, approve, toggleEngine,
-    markRead: (id: string) => setResponses(prev => prev.map(mail => mail.id === id ? {...mail, read:true} : mail)),
-    saveProfile: (data: Profile) => {const normalized = normalizeProfile(data); const error = validateProfile(normalized); if (error) return error; setProfile(normalized); setNotice('Profile saved locally.'); return null;},
-    saveSettings: (data: Settings) => {const error = validateSettings(data); if (error) return error; setSettings(data); setNotice('Preferences saved locally.'); return null;},
+
+  return {
+    workspace,loading,loadError,busy,theme,setTheme,notice,refresh,canWrite:!!workspace&&!loading&&!loadError&&!busy,
+    // Always retrieve a fresh, exact review token on opening the modal.
+    // Never update the user's selected review from a background query.
+    getApplication:api.application,
+    startApplication:(jobId:string)=>mutate(()=>api.prepare(jobId),'Added to the server review queue.'),
+    provideAnswer:(id:string,answer:string)=>mutate(()=>api.answer(id,answer.trim()),'Answer saved. Ready for review.'),
+    approve:(id:string,reviewToken:string,confirmed:boolean)=>mutate(()=>api.approve(id,reviewToken,confirmed),'Demo approval recorded. Nothing was submitted.'),
+    markRead:(id:string)=>mutate(()=>api.markRead(id),'Response marked as read.'),
+    async saveProfile(data:Profile,original:Profile){
+      const normalized=normalizeProfile(data);
+      const error=validateProfile(normalized);
+      if(error) throw new Error(error);
+      return mutate(()=>api.saveProfile(changedFields(original,normalized)),'Profile saved to the backend.');
+    },
+    async saveSettings(data:Settings,original:Settings){
+      const error=validateSettings(data);
+      if(error) throw new Error(error);
+      return mutate(()=>api.saveSettings(changedFields(original,data)),'Preferences saved to the backend.');
+    },
   };
 }
-const Store = createContext<ReturnType<typeof useModel> | null>(null);
-export function StoreProvider({children}: {children: ReactNode}) {const model = useModel(); return <Store.Provider value={model}>{children}</Store.Provider>;}
-export function useStore() {const store = useContext(Store); if (!store) throw new Error('Store provider missing'); return store;}
+
+const Store=createContext<ReturnType<typeof useModel>|null>(null);
+function WorkspaceProvider({children,initialWorkspace}:{children:ReactNode;initialWorkspace?:Workspace}) {
+  const model=useModel(initialWorkspace);
+  return <Store.Provider value={model}>{children}</Store.Provider>;
+}
+
+// One client for this application lifetime, never persisted to browser storage.
+// initialWorkspace is an explicit test/SSR fixture, never a production fallback.
+export function StoreProvider({children,initialWorkspace}:{children:ReactNode;initialWorkspace?:Workspace}) {
+  const [client]=useState(createWorkspaceQueryClient);
+  return <QueryClientProvider client={client}><WorkspaceProvider initialWorkspace={initialWorkspace}>{children}</WorkspaceProvider></QueryClientProvider>;
+}
+export function useConnection(){const store=useContext(Store);if(!store)throw new Error('Store provider missing');return store;}
+export function useStore(){
+  const store=useConnection();
+  if(!store.workspace)throw new Error('Workspace not loaded');
+  return {...store,...store.workspace};
+}

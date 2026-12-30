@@ -89,8 +89,9 @@ test('missing answer must be saved before approval, exactly true confirmation is
   assert.equal(approveApplication(ready,false,today),ready);
   assert.equal(approveApplication(ready,'true',today),ready);
   const completed=approveApplication(ready,true,today);
-  assert.equal(completed.status,'applied');
-  assert.equal(completed.appliedAt,iso);
+  assert.equal(completed.status,'approved');
+  assert.equal(completed.approvedAt,iso);
+  assert.equal(completed.appliedAt,null);
   assert.equal(approveApplication(completed,true,yesterday),completed);
   assert.equal(resolveAnswer(ready,'changed answer'),ready);
 });

@@ -29,3 +29,9 @@
   .summary-card strong{font-size:22px}
   .detail-grid{grid-template-columns:1fr}
 }
+.connection-bar { display:flex; gap:.75rem; align-items:center; justify-content:space-between; margin-bottom:.75rem; color:var(--muted); font-size:.82rem; flex-wrap:wrap; }
+.connection-bar .button { min-height:32px; }
+.review-grid strong { overflow-wrap:anywhere; white-space:pre-wrap; }
+.editor-fields { border:0; padding:0; margin:0; min-width:0; }
+.application-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:760px){.application-summary{grid-template-columns:repeat(2,minmax(0,1fr));}}

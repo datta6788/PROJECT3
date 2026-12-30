@@ -1,4 +1,4 @@
-import type { Job, Application, Response, Profile, Settings } from './types';
+import type { Job, Application, Response, Profile, Settings } from '../src/types';
 
 const at = (days: number, hour: number, minute = 0) => {
   const date = new Date(); date.setDate(date.getDate() - days); date.setHours(hour, minute, 0, 0); return date.toISOString();

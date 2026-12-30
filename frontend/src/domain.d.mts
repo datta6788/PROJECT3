@@ -1,7 +1,7 @@
 import type { Job, Application, Response, Profile, Settings } from './types';
-export function dayKey(value: string | Date): string;
+export function dayKey(value: string | Date,timeZone?:string): string;
 export function dailyStats(jobs: Job[], applications: Application[], responses: Response[], now?: Date): { jobs:number; applied:number; pending:number; newResponses:number; todaysResponses:number };
-export function filterJobs(jobs: Job[], search?: string, day?: string): Job[];
+export function filterJobs(jobs: Job[], search?: string, day?: string,timeZone?:string): Job[];
 export function filterApplications(applications: Application[], jobs: Job[], search?: string, filter?: string): Application[];
 export function responseRows(applications: Application[], jobs: Job[], responses: Response[], search?: string, filter?: string): { application: Application; job: Job | undefined; response: Response | undefined }[];
 export function addApplication(applications: Application[], application: Application, jobs: Job[]): Application[];

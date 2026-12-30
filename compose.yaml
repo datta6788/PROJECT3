@@ -1,0 +1,58 @@
+name: wyj
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: wyj-frontend:dev
+    init: true
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      WYJ_API_PROXY_TARGET: http://backend:8000
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: wyj-backend:dev
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      WYJ_TIMEZONE: Asia/Kolkata
+      WYJ_STORAGE: postgresql
+      WYJ_DB_HOST: db
+      WYJ_DB_PORT: "5432"
+      WYJ_DB_NAME: wyj
+      WYJ_DB_USER: wyj
+      WYJ_DB_PASSWORD: "${WYJ_DB_PASSWORD:?Set WYJ_DB_PASSWORD in the local .env file}"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "python -m app.db.bootstrap && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wyj
+      POSTGRES_USER: wyj
+      POSTGRES_PASSWORD: "${WYJ_DB_PASSWORD:?Set WYJ_DB_PASSWORD in the local .env file}"
+    volumes:
+      - wyj_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wyj -d wyj"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+volumes:
+  wyj_pgdata:

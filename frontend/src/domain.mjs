@@ -1,4 +1,9 @@
-export const dayKey = (value) => {
+export const dayKey = (value, timeZone) => {
+  if (timeZone) {
+    const parts = new Intl.DateTimeFormat('en-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date(value));
+    const component = name => parts.find(part => part.type === name)?.value;
+    return [component('year'), component('month'), component('day')].join('-');
+  }
   const day = new Date(value);
   return [day.getFullYear(), String(day.getMonth() + 1).padStart(2, '0'), String(day.getDate()).padStart(2, '0')].join('-');
 };
@@ -22,15 +27,15 @@ const matchesSearch = (search, ...values) => {
   return normalize(values.join(' ')).includes(normalize(search));
 };
 
-export function filterJobs(jobs, search = '', day = '') {
+export function filterJobs(jobs, search = '', day = '', timeZone) {
   return jobs.filter(job =>
-    (!day || dayKey(job.collectedAt) === day) &&
+    (!day || dayKey(job.collectedAt, timeZone) === day) &&
     matchesSearch(search, job.title, job.company, job.location, ...job.skills),
   );
 }
 
 export function filterApplications(applications, jobs, search = '', filter = 'All statuses') {
-  const statuses = { Completed: 'applied', Pending: 'pending', 'Ready for review': 'ready' };
+  const statuses = { Completed: 'applied', Pending: 'pending', 'Ready for review': 'ready', Approved: 'approved' };
   const jobById = new Map(jobs.map(job => [job.id, job]));
   return applications.filter(app => {
     const job = jobById.get(app.jobId);
@@ -72,7 +77,7 @@ export const resolveAnswer = (application, answer) => {
 
 export const approveApplication = (application, confirmed, now = new Date()) => {
   if (application.status !== 'ready' || confirmed !== true) return application;
-  return { ...application, status: 'applied', appliedAt: now.toISOString() };
+  return { ...application, status: 'approved', approvedAt: now.toISOString(), appliedAt: null };
 };
 
 export function isResumeFilename(filename) {

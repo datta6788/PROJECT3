@@ -1,0 +1,15 @@
+# Files generated on the host or by local tooling
+node_modules
+dist
+.vite
+.qa
+coverage
+.git
+*.log
+*.local
+
+# Keep local environment values and package registry credentials out of images.
+.env
+.env.*
+!.env.example
+.npmrc
