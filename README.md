@@ -2,8 +2,7 @@
 
 A personal job-discovery and application workspace, designed to grow into a SaaS platform.
 
-## Current milestone: frontend–backend–database integration
-
+### Frontend development (Phase 1-5)
 The frontend is implemented with React, TypeScript, Vite, Tailwind CSS/PostCSS, Lucide icons, React Router and locally adapted shadcn/ui-style components (Radix, CVA, clsx and tailwind-merge). It displays fictional records retrieved from the FastAPI API. Phase 7 added a separate FastAPI demo backend. Phase 8 adds an SQLAlchemy PostgreSQL repository, schema migrations and a persistent database container. Native memory mode remains available for tests. React now reads and writes server data through a same-origin Vite proxy; only theme preference remains browser-local. Docker uses PostgreSQL; native memory mode is for testing. No live job scraping, submission, mail access, login or scheduled workers are implemented.
 
 ### Run locally (Windows PowerShell)
@@ -115,20 +114,6 @@ frontend/
     styles.css    theme and responsive layout
   tests/          domain workflow and offline frontend regression tests
 ```
-
-### Demo behavior
-
-- Three clickable dashboard cards, job history and job details, application review queue, and response tracking.
-- Pending answers move to review. Explicit approval uses a previously reviewed server token and records approved (not submitted), never applied.
-- Job dates, profile, preferences and demo application records come from the server. The resume selector stores only the filename. Do not enter sensitive data in this unauthenticated demo.
-- Engine status is retrieved from FastAPI and start controls are disabled until the real engines exist; schedules are stored preferences only. Original email redirection is supported once a real message URL is supplied; sample email previews do not link to any actual mailbox.
-- Light and dark themes and responsive top navigation are implemented.
-
-React Router now manages all six views through HashRouter, retaining the existing #/ URLs without server-side rewrite rules. Shared buttons, badges and cards use shadcn-style composition; dialogs use Radix UI. Components were integrated manually to preserve the existing theme, not generated using the shadcn CLI. Recharts remains deferred until charts are needed; TanStack Query is integrated for server-state management; React remains responsible for local UI state. Fetch is still used for HTTP transport.
-
-For project context and decisions, see `WYJ_CONTEXT.md`. For chronological progress, see `CHANGELOG.md`.
-
-
 ## Phase 9 - Jooble India collector
 
 The collector is available in Settings. See [CHANGELOG.md](CHANGELOG.md) for
