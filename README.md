@@ -120,3 +120,9 @@ The collector is available in Settings
 We are using https://in.jooble.org/ as a source for scrapping.
 The supplied API key is configured in the ignored root .env. Rebuild source changes
 with `docker compose up -d --build --wait`.
+
+
+<img width="1149" height="833" alt="Screenshot 2027-01-01 175829" src="https://github.com/user-attachments/assets/dcefd901-5b06-467d-a354-d27a06de3bdb" />
+<img width="1187" height="973" alt="Screenshot 2027-01-01 175848" src="https://github.com/user-attachments/assets/663c2c18-0709-443c-b295-34fc5186bac6" />
+<img width="1917" height="992" alt="Screenshot 2027-01-01 175936" src="https://github.com/user-attachments/assets/52944e0a-0367-430c-bc58-e7fec140eb29" />
+<img width="1919" height="990" alt="Screenshot 2027-01-01 175957" src="https://github.com/user-attachments/assets/c107febc-41e0-42ac-a88a-3b5020f249db" />
