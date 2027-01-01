@@ -116,7 +116,7 @@ frontend/
 ```
 ## Phase 9 - Jooble India collector
 
-The collector is available in Settings. See [CHANGELOG.md](CHANGELOG.md) for
-configuration, scheduling, limits, API field limitations and verified live results.
+The collector is available in Settings
+We are using https://in.jooble.org/ API key for scrapping
 The supplied API key is configured in the ignored root .env. Rebuild source changes
 with `docker compose up -d --build --wait`.
