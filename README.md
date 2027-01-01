@@ -127,3 +127,11 @@ frontend/
 React Router now manages all six views through HashRouter, retaining the existing #/ URLs without server-side rewrite rules. Shared buttons, badges and cards use shadcn-style composition; dialogs use Radix UI. Components were integrated manually to preserve the existing theme, not generated using the shadcn CLI. Recharts remains deferred until charts are needed; TanStack Query is integrated for server-state management; React remains responsible for local UI state. Fetch is still used for HTTP transport.
 
 For project context and decisions, see `WYJ_CONTEXT.md`. For chronological progress, see `CHANGELOG.md`.
+
+
+## Phase 9 - Jooble India collector
+
+The collector is available in Settings. See [CHANGELOG.md](CHANGELOG.md) for
+configuration, scheduling, limits, API field limitations and verified live results.
+The supplied API key is configured in the ignored root .env. Rebuild source changes
+with `docker compose up -d --build --wait`.

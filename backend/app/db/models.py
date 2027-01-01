@@ -141,3 +141,9 @@ class ResponseRow(Base):
     body: Mapped[str] = mapped_column(Text)
     read: Mapped[bool] = mapped_column(Boolean)
     original_url: Mapped[str | None] = mapped_column(Text)
+
+
+class CollectionRow(Base):
+    __tablename__ = "collection_state"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    data: Mapped[dict] = mapped_column(JSONData)

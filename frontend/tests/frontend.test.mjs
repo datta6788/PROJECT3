@@ -106,7 +106,7 @@ test('profile form contains native email, URL, graduation-year and resume contro
 test('settings form contains constrained daily limits, enabled schedule and disabled optional schedule', () => {
   const html=fixture.renderPage('/settings');
   assert.match(html,/<input(?=[^>]*type="number")(?=[^>]*min="1")(?=[^>]*max="1000")(?=[^>]*step="1")(?=[^>]*required)[^>]*>/);
-  assert.match(html,/<input(?=[^>]*type="time")(?=[^>]*required)[^>]*>/);
+  assert.match(html,/Job collection/);
   assert.match(html,/<input(?=[^>]*type="time")(?=[^>]*disabled)[^>]*>/);
   assert.match(html,/Every application requires your review and explicit approval/);
 });

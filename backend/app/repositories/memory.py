@@ -92,3 +92,15 @@ class MemoryRepository:
     def save_settings(self, settings: UserSettings) -> None:
         with self._lock:
             self._settings = settings.model_copy(deep=True)
+
+    def get_collection(self):
+        from copy import deepcopy
+        return deepcopy(getattr(self, "_collection", {}))
+
+    def save_collection(self, data):
+        from copy import deepcopy
+        self._collection = deepcopy(data)
+
+    def save_job(self, job):
+        with self._lock:
+            self._jobs[job.id] = job.model_copy(deep=True)

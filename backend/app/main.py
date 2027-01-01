@@ -1,5 +1,7 @@
 """FastAPI entry point. This is an isolated, personal demo, not a public SaaS API."""
 from zoneinfo import ZoneInfo
+from contextlib import asynccontextmanager
+from app.services.collection import CollectionService
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,11 +27,18 @@ def create_app(config: AppConfig | None = None, repo: Repository | None = None, 
             repo = SQLRepository(database_engine(config))
         else:
             repo = seed_repository(clock(), zone)
-    app = FastAPI(title="WrapYourJob API", version="0.2.0", description="Local demo backend. No live scraping, email access or employer submissions.")
+    collector = CollectionService(repo, config, clock, zone)
+    @asynccontextmanager
+    async def lifespan(app):
+        collector.startup()
+        yield
+        collector.close()
+    app = FastAPI(lifespan=lifespan, title="WrapYourJob API", version="0.2.0", description="Local demo backend. No live scraping, email access or employer submissions.")
+    app.state.collector = collector
     app.state.repository = repo
     app.state.services = WorkspaceServices.create(repo, clock, zone)
     app.add_middleware(CORSMiddleware, allow_origins=config.allowed_origins,
-                       allow_methods=["GET", "POST", "PATCH"], allow_headers=["Content-Type"],
+                       allow_methods=["GET", "POST", "PATCH", "PUT"], allow_headers=["Content-Type"],
                        allow_credentials=False)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.allowed_hosts)
 

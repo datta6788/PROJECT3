@@ -22,8 +22,8 @@ class Engine(StrEnum):
 
 class EngineState(APIModel):
     engine: Engine
-    status: Literal["not_connected"] = "not_connected"
-    running: Literal[False] = False
+    status: Literal["not_connected", "idle", "running"] = "not_connected"
+    running: bool = False
 
 
 class Health(APIModel):

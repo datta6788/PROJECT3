@@ -26,7 +26,7 @@ export type Engine = 'collection' | 'application';
 
 export type DashboardStats = { day:string; timezone:string; jobs:number; applied:number; pending:number; newResponses:number; todaysResponses:number };
 export type Health = {status:'healthy';mode:'demo';storage:'memory'|'postgresql'};
-export type EngineState = {engine:Engine;status:'not_connected';running:false};
+export type EngineState = {engine:Engine;status:'not_connected'|'idle'|'running';running:boolean};
 export type ApplicationSummary = Record<ApplicationStatus,number>;
 export type ResponseSummary = {newResponses:number;received:number;awaiting:number};
 export type ResponseRow = { application:Application; job:Job; response:Response|null };

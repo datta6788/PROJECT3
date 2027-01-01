@@ -75,7 +75,7 @@ export function Layout() {
           {loadError&&<p className="form-error" role="alert">{loadError} Changes are disabled until the connection is restored.</p>}
           <Outlet />
         </>}
-        <footer><span>WrapYourJob · Personal workspace</span><span>Demo mode - no live engines connected</span></footer>
+        <footer><span>WrapYourJob · Personal workspace</span><span>Personal workspace · Review required before submission</span></footer>
       </main>
       {notice && <div role="status" className="toast"><CheckCircle2 size={20} />{notice}</div>}
     </>

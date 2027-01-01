@@ -88,7 +88,7 @@ def test_schema_and_seed(repo, engine):
         migrate(engine)
         config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
         with engine.begin() as conn:
-            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0001_initial"
+            assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0002_collection"
             config.attributes["connection"] = conn
             command.check(config)
 

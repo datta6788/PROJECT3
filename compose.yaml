@@ -21,6 +21,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
+      WYJ_JOOBLE_API_KEY: "${WYJ_JOOBLE_API_KEY:-}"
       WYJ_TIMEZONE: Asia/Kolkata
       WYJ_STORAGE: postgresql
       WYJ_DB_HOST: db

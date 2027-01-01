@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.errors import DomainError
-from app.db.models import ApplicationRow, ApprovalRow, JobRow, ProfileRow, ResponseRow, SettingsRow
+from app.db.models import CollectionRow, ApplicationRow, ApprovalRow, JobRow, ProfileRow, ResponseRow, SettingsRow
 from app.schemas.applications import Application, ApprovalRecord
 from app.schemas.jobs import Job
 from app.schemas.profile import Profile
@@ -152,3 +152,14 @@ class SQLRepository:
         # seed routine on health requests or fall back to temporary storage.
         self.get_profile()
         self.get_settings()
+
+    def get_collection(self):
+        with self.transaction():
+            row = self.session.get(CollectionRow, 1)
+            return dict(row.data) if row else {}
+
+    def save_collection(self, data):
+        self._save(CollectionRow, {"id": 1, "data": data})
+
+    def save_job(self, job):
+        self._save(JobRow, job.model_dump())
